@@ -29,6 +29,13 @@ site's own classes (`btn-primary`, `btn-orange`, the services-hub hero, the FAQ 
 stats strip on this page. Every heading, question, answer, label and button is in Title Case; keep it
 that way.
 
+**Calculator card design (agreed with Hasalyn, Nov 30):**
+- **One result style for all five results.** Deep green header band (`#00291C`) with a small uppercase eyebrow (mint text) and the result title in white. Readers never see the letters A to E or a different color per result; the letters exist only for tracking and testing.
+- **Four type sizes in the card:** Lora 32px (headline figure), Lora 24px (question and result titles, second figures), DM Sans 16px (body, helper text, answers, links), DM Sans 13px (eyebrows, figure labels, small print, chips). Eyebrows are 13px bold uppercase with letter spacing.
+- **Colors:** mint panel (`#E5F8F4`) for figures; cream (`#FAF5ED`) for helper text, the Good to Know box and the email ask. Green buttons and links as on the service pages.
+- **Question screens:** an eyebrow replaces "Question 3 of 10", e.g. "STEP 3 OF 10 · WHERE YOU LIVE", above a thin progress bar. Answer buttons are at least 48px tall.
+- **Result screens:** Get Started is a full-width button. The two booking options are text links on one line (stacked on mobile). The answer trail folds behind an "Edit My Answers" link so the card stays short on mobile.
+
 **Hasalyn** — open the live prototype and review the copy: §3 (questions and helper text) and §5 (result
 copy for all five outcomes). Please also check the 2026 IRS figures in §4 against the IRS source before
 this goes live — they cite Rev. Proc. 2025-32 but haven't been independently verified.
@@ -54,7 +61,7 @@ this goes live — they cite Rev. Proc. 2025-32 but haven't been independently v
 | 13 | **The tool offers the 2026 tax year only** (plus "An Earlier Year I Haven’t Filed", which goes to result B). `src/figures.js` keeps the 2025 figures for reference and testing. | Tax season opening in January 2027 is for 2026 returns. |
 | 14 | **Links in the page copy point at Greenback pages only.** No IRS links anywhere a reader can see, including the sources line under the figures table. The IRS URLs in `src/figures.js` and in §7 are code comments recording where each figure came from, so they can be re-checked each November; they are not page copy and should stay. The FEIE guide is linked twice on purpose — the head-term anchor in the intro, and the citation under the figures table. Keep both. | A reader at the figures table shouldn’t have to scroll back to the hero for the source. |
 
-**Tracking (to confirm with marketing):** one GA4 event when a result shows (result letter A to E as a parameter), plus clicks on Get Started, the two booking buttons and the email ask.
+**Tracking (to confirm with marketing):** one GA4 event when a result shows (result letter A to E as a parameter; the prototype puts it on the card as `data-result`, never on screen), plus clicks on Get Started, the two booking links and the email ask.
 
 ---
 
@@ -322,10 +329,28 @@ show it both with the FEIE alone and after the credit.
 
 ## 5. Results: copy
 
-Every result shows: the letter and name, the headline figure (C, D, E), the explanation, "Read More" links, **Your Next Step** with the Get Started button, the not-ready block with both booking buttons, the optional email ask (C, D, E only), and small print. Under the result: Back, Start Over, and the answer trail (chips under "Your Answers"; clicking a chip reopens that question).
+Every result shows, in this order: the eyebrow and title, the figures (C, D, E), the explanation and "Read more" links, the **Good to Know** box (C, D, E), **Your Next Step** with the Get Started button, the not-ready block with both booking links, the optional email ask (C, D, E only), and small print. Under the result: Back, Start Over, and "Edit My Answers", which opens the answer trail (chips; clicking a chip reopens that question). The letters A to E are never shown to readers.
+
+Eyebrow above each result title:
+
+| Result | Eyebrow | Title |
+|---|---|---|
+| A | Before You Claim the FEIE | May Not Apply Yet |
+| B | Personal Review | Get Started for a Personal Review |
+| C | FEIE Estimate | Strong Fit: \$0 U.S. Tax |
+| D | FEIE Estimate | Good Fit, Some U.S. Tax |
+| E | FEIE vs. Foreign Tax Credit | Compare With the Foreign Tax Credit |
+
+Self-employed readers also get a "Self-Employment Tax" eyebrow over that figure, with the label "Not reduced by the FEIE".
+
+Good to Know box (C, D, E), label "Good to Know", two bullets and two links:
+- When the headline figure is a range: "Why a range? You picked an income band, so the estimate shows the tax at the low and high end of that band, rounded to the nearest \$500."
+- When it is one number: "Why one number? Your estimate comes out the same at both ends of your income band."
+- Always: "The FEIE isn’t automatic. You claim it on Form 2555 with your U.S. return, even when you owe \$0."
+- Read more: Form 2555 (/knowledge-center/form-2555/) · FEIE Guide
 
 Not-ready block (all results), label "Not Ready Yet?":
-> Book a paid consultation with a CPA or Enrolled Agent, or a free support call with the Greenback team. [Book a Consultation] [Book a Support Call]
+> Book a paid consultation with a CPA or Enrolled Agent, or a free support call with the Greenback team. Book a Consultation → · Book a Support Call →
 
 Optional email ask (C, D, E), label "Optional":
 > Want the expanded FEIE spreadsheet to work through your numbers in more detail? We’ll email it to you. [Email Me the Spreadsheet]
@@ -352,33 +377,33 @@ No number. Next step on every B: "Get Started, so a Greenback accountant can loo
 | No home base (Q3) | The FEIE needs a tax home abroad. Without a fixed base, whether you qualify depends on details an accountant should look at with you. / No number is shown, because whether the FEIE applies depends on where your tax home is. | [Digital Nomads](https://www.greenbacktaxservices.com/who-we-help/digital-nomads/), [Digital Nomad Taxes](https://www.greenbacktaxservices.com/knowledge-center/digital-nomad-taxes/) |
 | Other income (Q8) | Investment, rental and pension income aren’t covered by the FEIE, and they change how the FEIE and the Foreign Tax Credit work together. A Greenback accountant works it out with you. / No number is shown, because that income changes the math for both the FEIE and the Foreign Tax Credit. | [Foreign Rental Income](https://www.greenbacktaxservices.com/knowledge-center/report-rental-income-foreign-property/), [Tax Help for U.S. Retirees Living Abroad](https://www.greenbacktaxservices.com/who-we-help/retirees-abroad/) |
 
-### Result C: Strong Fit: $0 U.S. Tax
-Figure: "Estimated U.S. Income Tax for [YEAR]: $0"
-Text: "Your income is at or below the point where U.S. income tax starts for your filing status (about $[LINE]). You still file a U.S. return to claim the FEIE." Married jointly, both earning abroad, adds: "This assumes you each earn about half, and neither of you earns more than $[LIMIT]."
+### Result C: Strong Fit: \$0 U.S. Tax
+Figure: "Estimated U.S. Income Tax for [YEAR]: \$0"
+Text: "Your income is at or below the point where U.S. income tax starts for your filing status (about \$[LINE]). You still file a U.S. return to claim the FEIE." Married jointly, both earning abroad, adds: "This assumes you each earn about half, and neither of you earns more than \$[LIMIT]."
 Movers: "With the FEIE covering your pay abroad, your income stays below the point where U.S. income tax starts. You still file a U.S. return to claim the FEIE."
 Next step: "Get Started, so a Greenback accountant can file the return that claims the FEIE."
 
 ### Result D: Good Fit, Some U.S. Tax
-Figure: "Estimated U.S. Income Tax With the FEIE for [YEAR]: $[LOW] to $[HIGH]"
+Figure: "Estimated U.S. Income Tax With the FEIE for [YEAR]: \$[LOW] to \$[HIGH]"
 Text, first sentence by situation, then "Pay above the limit is taxed at the rate it would face if nothing were excluded.":
-- Default: "The FEIE covers up to $[LIMIT] of your pay."
-- Married jointly, both earning abroad: "The FEIE covers up to $[LIMIT] of each spouse’s pay. This estimate assumes you each earn about half."
-- Movers: "Because you moved this year, your FEIE limit is cut to about $[REDUCED], the part of $[LIMIT] for the months you lived abroad. U.S. pay before the move is taxed in full."
+- Default: "The FEIE covers up to \$[LIMIT] of your pay."
+- Married jointly, both earning abroad: "The FEIE covers up to \$[LIMIT] of each spouse’s pay. This estimate assumes you each earn about half."
+- Movers: "Because you moved this year, your FEIE limit is cut to about \$[REDUCED], the part of \$[LIMIT] for the months you lived abroad. U.S. pay before the move is taxed in full."
 Next step: "Get Started, so a Greenback accountant can confirm the figure and file your return."
 
 ### Result E: Compare With the Foreign Tax Credit
-Figure 1: "Estimated U.S. Income Tax With the FEIE Alone for [YEAR]: $[LOW] to $[HIGH]"
-- **Reached from Q10:** Figure 2: "Once Foreign Tax Is Credited on the Rest: $[LOW] to $[HIGH]". Text: "You pay enough foreign tax that the Foreign Tax Credit may cut your U.S. tax further, either on its own or alongside the FEIE." If Q10 was "Not sure": "If you pay 10% or more in foreign income tax, the Foreign Tax Credit may cut your U.S. tax further, either on its own or alongside the FEIE."
+Figure 1: "Estimated U.S. Income Tax With the FEIE Alone for [YEAR]: \$[LOW] to \$[HIGH]"
+- **Reached from Q10:** Figure 2: "Once Foreign Tax Is Credited on the Rest: \$[LOW] to \$[HIGH]". Text: "You pay enough foreign tax that the Foreign Tax Credit may cut your U.S. tax further, either on its own or alongside the FEIE." If Q10 was "Not sure": "If you pay 10% or more in foreign income tax, the Foreign Tax Credit may cut your U.S. tax further, either on its own or alongside the FEIE."
 - **Reached from Q9 (children), no second figure:**
-  - If the FEIE estimate is above $0: "This already takes off up to $[CTC] of child tax credit. With the FEIE you can’t get the refundable part of that credit, so the Foreign Tax Credit often works out better for parents."
-  - If the FEIE estimate is $0: "The FEIE would bring your U.S. income tax to zero, but you’d give up the refundable part of the child tax credit (up to $[1,700 × children]). With the Foreign Tax Credit instead, many parents can claim it as a refund."
+  - If the FEIE estimate is above \$0: "This already takes off up to \$[CTC] of child tax credit. With the FEIE you can’t get the refundable part of that credit, so the Foreign Tax Credit often works out better for parents."
+  - If the FEIE estimate is \$0: "The FEIE would bring your U.S. income tax to zero, but you’d give up the refundable part of the child tax credit (up to \$[1,700 × children]). With the Foreign Tax Credit instead, many parents can claim it as a refund."
   - Extra link: [Child Tax Credit for Expats](https://www.greenbacktaxservices.com/knowledge-center/child-tax-credit-for-expats/)
 
 Link on every E: [FEIE vs. FTC](https://www.greenbacktaxservices.com/knowledge-center/feie-vs-ftc/)
 Next step: "Get Started, so a Greenback accountant compares the FEIE with the FTC for you."
 
 ### Extra lines that can appear on C, D or E
-- **Self-employed (Q5):** figure "Self-Employment Tax (Not Reduced by the FEIE): $[LOW] to $[HIGH]", text "Self-employment tax still applies. A Social Security agreement with your country may remove it.", link [Do U.S. Expats Pay Self-Employment Tax?](https://www.greenbacktaxservices.com/knowledge-center/do-us-expats-pay-self-employment-tax/)
+- **Self-employed (Q5):** figure "Self-Employment Tax (Not Reduced by the FEIE): \$[LOW] to \$[HIGH]", text "Self-employment tax still applies. A Social Security agreement with your country may remove it.", link [Do U.S. Expats Pay Self-Employment Tax?](https://www.greenbacktaxservices.com/knowledge-center/do-us-expats-pay-self-employment-tax/)
 - **More than one payer (Q5):** text "If part of your pay is self-employment income, self-employment tax may also apply. The FEIE doesn’t reduce it." and the same link. No figure.
 - **Movers (Q3):** link [Moving Abroad](https://www.greenbacktaxservices.com/who-we-help/moving-abroad/)
 
