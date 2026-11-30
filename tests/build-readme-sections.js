@@ -22,7 +22,7 @@ const ROUTES = {
 for (const q of L.QUESTIONS) {
   out.push(`### ${q.followUp ? 'Q' + q.number + ' follow-up' : 'Q' + q.number}: ${q.title}`);
   if (q.titleMoved) out.push(`*Title for movers: ${q.titleMoved}*`);
-  if (q.show) out.push(`*Shown only when: ${{ fullYear: 'Q4 is not "330 or more"', spouseAbroad: 'Q6 is married filing jointly', moveMonth: 'Q3 is "I moved abroad this year"', usPay: 'Q3 is "I moved abroad this year"' }[q.id]}.*`);
+  if (q.show) out.push(`*Shown only when: ${{ fullYear: 'Q4 is not "330 or more"', spouseAbroad: 'Q6 is married filing jointly', moveMonth: 'Q3 is "I moved abroad this year"', usPay: 'Q3 is "I moved abroad this year"', otherAmount: 'Q8 is anything other than "None"' }[q.id]}.*`);
   out.push('');
   out.push('**Answers:**');
   if (q.options.length > 8) out.push(q.options.map(o => o.label).join(' · '));
