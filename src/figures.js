@@ -2,7 +2,7 @@
  * IRS figures by tax year. This is the ONLY place figures live.
  * Update every November when the IRS publishes next year's inflation adjustments.
  *
- * Sources (checked Nov 24, 2026):
+ * Sources for these figures:
  *  - FEIE limit: https://www.irs.gov/individuals/international-taxpayers/figuring-the-foreign-earned-income-exclusion
  *  - 2025 brackets: https://www.irs.gov/filing/federal-income-tax-rates-and-brackets
  *  - 2026 brackets, FEIE, child tax credit: Rev. Proc. 2025-32 https://www.irs.gov/pub/irs-drop/rp-25-32.pdf

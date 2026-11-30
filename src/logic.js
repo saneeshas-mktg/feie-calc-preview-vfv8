@@ -131,9 +131,13 @@
   ];
   const BY_ID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
 
-  /* ---------- Math ---------- */
+  /* ---------- Math ----------
+   * Two jobs: work out how much of the reader's foreign pay is tax-free (the FEIE),
+   * then how much U.S. tax is left on the rest. Every dollar figure comes from FIGURES (figures.js).
+   */
 
-  // Ordinary income tax on a taxable amount using the bracket table.
+  // U.S. income tax works in tiers (brackets): the first slice of income is taxed at 10%,
+  // the next slice at 12%, and so on. This walks the tiers and adds up the tax on `amount`.
   function bracketTax(amount, brackets) {
     let tax = 0, lower = 0;
     for (const [upper, rate] of brackets) {
@@ -144,7 +148,8 @@
     return tax;
   }
 
-  // Share of the tax year the reader lived abroad, from the first day of the move month (movers only).
+  // Step 1 (movers only): the share of the year spent abroad, from the 1st of the move month to Dec 31.
+  // The FEIE cap shrinks by this share. Everyone else gets 1 (the full cap).
   function abroadShare(year, moveMonth) {
     if (!moveMonth) return 1;
     const y = Number(year);
@@ -153,7 +158,7 @@
   }
 
   /*
-   * Estimate for one exact set of numbers.
+   * Steps 1 to 7 for one exact set of numbers (rangeFor() calls this twice, for the low and high end).
    * p = { year, filing, spouseAbroad, moveMonth, foreignIncome, usIncome, children, selfEmployed, foreignTaxRate }
    * Returns { excluded, taxable, feieTax, ctcUsed, feieTaxAfterCtc, ftcTax, seTax }.
    */
@@ -161,27 +166,38 @@
     const fig = FIGURES[p.year];
     const status = p.filing;
     const share = abroadShare(p.year, p.moveMonth);
+    // Step 1. The FEIE cap: the most foreign pay one person can leave off the U.S. return.
     const limitEach = Math.round(fig.feieLimit * share);
-    // Two earners: each spouse excludes their own pay. We assume the household income is split evenly.
+    // Step 2. The tax-free part: foreign pay up to the cap. Married couples who both work abroad
+    // each get their own cap; we assume each spouse earns half the household income.
     const twoEarners = status === 'mfj' && p.spouseAbroad === 'yes';
     const excluded = twoEarners ? 2 * Math.min(p.foreignIncome / 2, limitEach) : Math.min(p.foreignIncome, limitEach);
-    const gross = p.foreignIncome + (p.usIncome || 0) + (p.otherIncome || 0); // other income is never excluded
+    // Step 3. Taxable income: all income, minus the tax-free part, minus the standard deduction
+    // (a flat amount every filer subtracts, set by filing status). Never below zero.
+    // U.S. pay before a move and small other income are never tax-free.
+    const gross = p.foreignIncome + (p.usIncome || 0) + (p.otherIncome || 0);
     const taxable = Math.max(0, gross - excluded - fig.standardDeduction[status]);
-    // Stacking rule (Form 2555 / Foreign Earned Income Tax Worksheet):
-    // tax on (taxable income + excluded amount) minus tax on the excluded amount.
+    // Step 4. U.S. income tax. The tax-free pay still fills up the cheap low tiers, so the taxable
+    // part is charged at the higher rates that come after it: tax on everything minus tax on the
+    // tax-free part. (This is the IRS rule on the Form 1040 Foreign Earned Income Tax Worksheet.)
     const brackets = fig.brackets[status];
     const feieTax = taxable > 0 ? bracketTax(taxable + excluded, brackets) - bracketTax(excluded, brackets) : 0;
-    // Child tax credit phases out by $50 per $1,000 (or part) of income over $200,000 ($400,000 married filing jointly).
-    // The income used here adds back the excluded foreign pay (IRC 24(b)).
+    // Step 5. Child tax credit: up to the per-child amount off the tax. It shrinks by $50 for every
+    // $1,000 (or part of $1,000) that gross income, including the tax-free pay, is over $200,000
+    // ($400,000 married filing jointly).
     const ctcStart = status === 'mfj' ? 400000 : 200000;
     const ctcCut = gross > ctcStart ? 50 * Math.ceil((gross - ctcStart) / 1000) : 0;
     const ctcMax = Math.max(0, fig.childTaxCredit * (p.children || 0) - ctcCut);
-    const ctcUsed = Math.min(feieTax, ctcMax); // only the nonrefundable part: the FEIE blocks the refundable part
+    // It can bring the tax to $0 but not below: FEIE filers can't get the cash-back part of the credit.
+    const ctcUsed = Math.min(feieTax, ctcMax);
     const feieTaxAfterCtc = feieTax - ctcUsed;
-    // Foreign Tax Credit on the foreign income above the exclusion (credit can't exceed the U.S. tax).
+    // Step 6. Foreign Tax Credit: tax paid to the other country on pay above the cap comes off the
+    // U.S. tax, down to $0. foreignTaxRate is the Q10 rate (rangeFor() passes the low or high end).
     const creditable = (p.foreignTaxRate || 0) * Math.max(0, p.foreignIncome - excluded);
     const ftcTax = Math.max(0, feieTaxAfterCtc - creditable);
-    // Self-employment tax: not reduced by the FEIE. Ignores the half-SE-tax deduction and the 0.9% Additional Medicare Tax.
+    // Step 7. Self-employment tax (self-employed only): Social Security (12.4%, up to the wage base)
+    // plus Medicare (2.9%) on 92.35% of profit. The FEIE doesn't reduce it. Estimate only: it skips the
+    // deduction for half of this tax and the 0.9% Additional Medicare Tax.
     let seTax = 0;
     if (p.selfEmployed) {
       const base = p.foreignIncome * SE.netEarningsFactor;
@@ -193,7 +209,11 @@
   const band = (list, id) => list.find(b => b.id === id);
   // Small other income (Q8 follow-up 'Under $5,000'): estimated across $0 to $5,000 and taxed in full.
   const OTHER_SMALL = { lo: 0, hi: 5000 };
+  // Step 8. Every figure shown is rounded to the nearest $500.
   const round500 = n => Math.round(n / 500) * 500;
+
+  // No-tax line: the income at which U.S. income tax starts. The cap (twice the cap for two earners
+  // abroad) plus the standard deduction.
 
   function noTaxLine(a) {
     const fig = FIGURES[a.year];
@@ -202,13 +222,14 @@
     return (twoEarners ? 2 * limit : limit) + fig.standardDeduction[a.filing];
   }
 
-  // Automatic check before Q10: is the whole income band (plus U.S. pay for movers) at or below the no-tax line?
+  // Automatic check between Q9 and Q10: run Step 4 at the top of the reader's income band.
+  // If the tax rounds to $0, the reader goes straight to result C; otherwise they answer Q10.
   function isBelowNoTaxLine(a) {
     const inc = band(INCOME_BANDS, a.income);
     const us = a.where === 'moved' ? band(US_PAY_BANDS, a.usPay).hi : 0;
     if (inc.openEnded) return false;
     if (a.otherAmount === 'under5k') return round500(estimate(Object.assign(paramsFor(a, inc.hi, us, 0), { otherIncome: OTHER_SMALL.hi })).feieTax) === 0;
-    // Below the line means the estimate at the top of the band rounds to $0 (movers: U.S. pay is included, since it's fully taxed).
+    // Movers: U.S. pay before the move is included, since it's fully taxed.
     return round500(estimate(paramsFor(a, inc.hi, us, 0)).feieTax) === 0;
   }
 
@@ -221,7 +242,10 @@
     };
   }
 
-  // Range across the income band, U.S. pay band (movers) and foreign-tax band, rounded to $500.
+  // Step 8. The range. Readers pick bands, not exact numbers, so Steps 1 to 7 run twice:
+  // low end = bottom of the income band + top of the foreign-tax range;
+  // high end = top of the income band + bottom of the foreign-tax range. Both ends round to $500.
+  // "Over $300,000" is calculated at $300,000 and shown as "at least $X".
   function rangeFor(a) {
     const inc = band(INCOME_BANDS, a.income);
     const us = a.where === 'moved' ? band(US_PAY_BANDS, a.usPay) : { lo: 0, hi: 0 };
