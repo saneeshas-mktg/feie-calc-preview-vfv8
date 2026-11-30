@@ -1,21 +1,22 @@
 # FEIE Calculator: build requirements
 
-**For:** Nahuel (development) · **From:** Saneesha Sahni, Marketing · **Reviewed with:** Hasalyn Modine
+**For:** Nahuel (development) · **From:** Saneesha Sahni, Marketing
 **Page:** `https://www.greenbacktaxservices.com/tools/feie-calculator/`
-**Timeline:** kickoff Monday, Nov 30 · build in December · live early to mid January, before tax season opens at the end of January
+**Timeline:** build in December · live early to mid January, before tax season opens at the end of January
 
 **Live prototype:** https://saneeshas-mktg.github.io/feie-calc-preview-vfv8/
 
 > The prototype carries a `noindex` tag and a `robots.txt`, so search engines skip it. The URL itself is
-> public, though — anyone with the link can open it, so please don't post it anywhere.
+> public, though: anyone with the link can open it, so please don't post it anywhere.
 
 ## Start here
 
-This repo is the whole brief. It has a **working prototype** (`index.html` + `src/`) and **this README**,
-which spells out everything the calculator has to do, as text you can copy. The questions, branching,
-math and result copy are final. Nothing else is needed to build it.
+This repo has a **working prototype** (`index.html` + `src/`) and **this README**, which spells out
+everything the calculator has to do, as text you can copy. The same requirements are in the Google Doc
+[FEIE Calculator: Build Requirements](https://docs.google.com/document/d/1GdUqpZlsP-IBhtt80f2xW4sXiSOHGoYW8OdjSDD8xBk/edit). The questions, branching, math and result copy are final.
+Changes are made in the Google Doc first, then copied here.
 
-**Nahuel** — open the live prototype and click through a few paths, then read §1 (Must-haves) and §2
+**Nahuel:** open the live prototype and click through a few paths, then read §1 (Must-haves) and §2
 (How the flow works). §3 has every question, its helper text and its link; §4 is the math; §6 is the
 test scenarios to build against.
 
@@ -23,22 +24,21 @@ test scenarios to build against.
 reusing this JavaScript are all fine, as long as the requirements in §1 are met. If something here is
 hard to build the way it's written, tell us and we'll adjust.
 
-**Styling:** follow the new service pages and Ariele's Support Call and Consultations designs. The
+**Styling:** follow the new service pages and the Support Call and Consultations page designs. The
 calculator sits in the hero where the form card sits on those pages. Swap the prototype CSS for the
 site's own classes (`btn-primary`, `btn-orange`, the services-hub hero, the FAQ accordion). There is no
 stats strip on this page. Every heading, question, answer, label and button is in Title Case; keep it
 that way.
 
-**Calculator card design (agreed with Hasalyn, Nov 30):**
-- **One result style for all five results.** Deep green header band (`#00291C`) with a small uppercase eyebrow (mint text) and the result title in white. Readers never see the letters A to E or a different color per result; the letters exist only for tracking and testing.
+**Calculator card design:**
+- **One result style for all five results.** Deep green header band (`#00291C`) with a small uppercase eyebrow (mint text) and the result title in white. Every result uses the same colors. Readers never see the result letters A to E; they exist only for tracking and testing.
 - **Four type sizes in the card:** Lora 32px (headline figure), Lora 24px (question and result titles, second figures), DM Sans 16px (body, helper text, answers, links), DM Sans 13px (eyebrows, figure labels, small print, chips). Eyebrows are 13px bold uppercase with letter spacing.
 - **Colors:** mint panel (`#E5F8F4`) for figures; cream (`#FAF5ED`) for helper text and the Good to Know box. Green buttons and links as on the service pages.
-- **Question screens:** an eyebrow replaces "Question 3 of 10", e.g. "STEP 3 OF 10 · WHERE YOU LIVE", above a thin progress bar. Answer buttons are at least 48px tall.
+- **Question screens:** each question has a step eyebrow, e.g. "STEP 3 OF 10 · WHERE YOU LIVE", above a thin progress bar. Answer buttons are at least 48px tall.
 - **Result screens:** Get Started is a full-width button. The two booking options are text links on one line (stacked on mobile). The answer trail folds behind an "Edit My Answers" link so the card stays short on mobile.
 
-**Hasalyn** — open the live prototype and review the copy: §3 (questions and helper text) and §5 (result
-copy for all five outcomes). Please also check the 2026 IRS figures in §4 against the IRS source before
-this goes live — they cite Rev. Proc. 2025-32 but haven't been independently verified.
+**IRS figures:** the 2026 figures in §4 and `src/figures.js` match Rev. Proc. 2025-32 (FEIE limit,
+standard deductions, tax brackets, child tax credit) and the SSA wage base table. Sources are in §7.
 
 ---
 
@@ -58,9 +58,9 @@ this goes live — they cite Rev. Proc. 2025-32 but haven't been independently v
 | 10 | **Remove `noindex` and the yellow prototype bar from the live page.** Both are on the GitHub prototype on purpose, so the prototype never competes with the live page in search. | |
 | 11 | **SEO metadata (no year in either):** title `FEIE Calculator: Estimate Your U.S. Expat Tax \| Greenback` (57 characters); meta description `Free Foreign Earned Income Exclusion calculator for U.S. expats. Estimate your U.S. tax with the FEIE and see if the Foreign Tax Credit fits better.` (148 characters). Mark up the three FAQs as `FAQPage` schema and the tool as `WebApplication` schema. | The page targets the calculator searches (FEIE calculator, foreign earned income exclusion calculator, U.S. expat tax calculator). How the FEIE works and who qualifies stay with the FEIE guide, which the page links to, so the two pages don't compete. |
 | 12 | **The tool offers the 2026 tax year only** (plus "An Earlier Year I Haven’t Filed", which goes to result B). `src/figures.js` keeps the 2025 figures for reference and testing. | Tax season opening in January 2027 is for 2026 returns. |
-| 13 | **Links in the page copy point at Greenback pages only.** No IRS links anywhere a reader can see, including the sources line under the figures table. The IRS URLs in `src/figures.js` and in §7 are code comments recording where each figure came from, so they can be re-checked each November; they are not page copy and should stay. The FEIE guide is linked twice on purpose — the head-term anchor in the intro, and the citation under the figures table. Keep both. | A reader at the figures table shouldn’t have to scroll back to the hero for the source. |
+| 13 | **Links in the page copy point at Greenback pages only.** No IRS links anywhere a reader can see, including the sources line under the figures table. The IRS URLs in `src/figures.js` and in §7 are code comments recording where each figure came from, so they can be re-checked each November; they are not page copy and should stay. The FEIE guide is linked twice on purpose: the head-term anchor in the intro, and the citation under the figures table. Keep both. | A reader at the figures table shouldn’t have to scroll back to the hero for the source. |
 
-**Tracking (to confirm with marketing):** one GA4 event when a result shows (result letter A to E as a parameter; the prototype puts it on the card as `data-result`, never on screen), plus clicks on Get Started and the two booking links.
+**Tracking (confirm event names with marketing before launch):** one GA4 event when a result shows (result letter A to E as a parameter; the prototype puts it on the card as `data-result`, never on screen), plus clicks on Get Started and the two booking links.
 
 ---
 
@@ -237,7 +237,7 @@ None · Under $50,000 · $50,000 to $75,000 · $75,000 to $100,000 · $100,000 t
 **Goes to:** None → Q9. Anything else → follow-up "About How Much of That Income Do You Get in a Year?"
 
 ### Q8 follow-up: About How Much of That Income Do You Get in a Year?
-*Shown only when: undefined.*
+*Shown only when: Q8 is anything other than "None".*
 
 **Answers:**
 - Under $5,000
@@ -319,8 +319,7 @@ Movers' line uses their reduced limit.
 nothing at all. Anyone paying foreign income tax would credit it anyway, so that comparison overstates
 the FEIE. Our test reader is the example: a "saving" framing shows $24,494 ($30,734 without the FEIE
 against $6,240 with it), while the reader's actual U.S. tax once Spanish tax is credited is $0 either
-way. Two of the eight competitor calculators we tested get this wrong. Show the tax, and on result E
-show it both with the FEIE alone and after the credit.
+way. Show the tax, and on result E show it both with the FEIE alone and after the credit.
 
 **Check figure:** single, $175,000, 2026, 330 days, living in Spain → $6,240 with the FEIE alone, $0 once Spanish tax is credited. (Taxable $26,000; tax on $158,900 = $30,734, minus tax on $132,900 = $24,494.)
 
@@ -451,7 +450,7 @@ When the IRS publishes next year's inflation adjustments (usually October or Nov
 4. Rerun the test scenarios and update the expected figures.
 5. A Greenback EA or CPA checks the figures and the result wording before the update goes live.
 
-**Sources used for 2025 and 2026 (checked Nov 24, 2026):** [IRS, Figuring the FEIE](https://www.irs.gov/individuals/international-taxpayers/figuring-the-foreign-earned-income-exclusion) · [IRS, 2025 tax brackets](https://www.irs.gov/filing/federal-income-tax-rates-and-brackets) · [Rev. Proc. 2025-32 (2026 figures)](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf) · [IRS, standard deduction 2025 and 2026](https://www.irs.gov/newsroom/working-families-tax-cuts-individuals-and-workers) · [IRS, Child Tax Credit](https://www.irs.gov/credits-deductions/individuals/child-tax-credit) · [SSA, wage base](https://www.ssa.gov/oact/cola/cbb.html)
+**Sources for the 2025 and 2026 figures:** [IRS, Figuring the FEIE](https://www.irs.gov/individuals/international-taxpayers/figuring-the-foreign-earned-income-exclusion) · [IRS, 2025 tax brackets](https://www.irs.gov/filing/federal-income-tax-rates-and-brackets) · [Rev. Proc. 2025-32 (2026 figures), Internal Revenue Bulletin 2025-45](https://www.irs.gov/irb/2025-45_IRB) · [IRS, standard deduction 2025 and 2026](https://www.irs.gov/newsroom/working-families-tax-cuts-individuals-and-workers) · [IRS, Child Tax Credit](https://www.irs.gov/credits-deductions/individuals/child-tax-credit) · [SSA, wage base](https://www.ssa.gov/oact/cola/cbb.html)
 
 ---
 
@@ -467,5 +466,3 @@ When the IRS publishes next year's inflation adjustments (usually October or Nov
 | `assets/greenback-logo.jpg` | Logo for the prototype header |
 | `tests/scenarios.test.js` | Test scenarios (`node tests/scenarios.test.js`) |
 | `tests/build-readme-sections.js` | Regenerates Section 3 of this README from `logic.js` |
-
-**Next calculators on the same base:** FEIE vs. FTC (second prototype), then a 330-day counter in Q1, under `/tools/`.
