@@ -23,6 +23,7 @@
     bfr: { label: 'Bona Fide Residence Test', url: G + '/knowledge-center/bona-fide-residence-test/' },
     form2350: { label: 'Form 2350', url: G + '/knowledge-center/form-2350/' },
     seTax: { label: 'Do U.S. Expats Pay Self-Employment Tax?', url: G + '/knowledge-center/do-us-expats-pay-self-employment-tax/' },
+    form2555: { label: 'Form 2555', url: G + '/knowledge-center/form-2555/' },
     feieGuide: { label: 'FEIE Guide', url: G + '/knowledge-center/tips-updates-foreign-earned-income-exclusion/' },
     foreignSpouse: { label: 'Filing With a Foreign Spouse', url: G + '/knowledge-center/filing-joint-taxes-foreign-spouse/' },
     rental: { label: 'Foreign Rental Income', url: G + '/knowledge-center/report-rental-income-foreign-property/' },
@@ -259,11 +260,21 @@
   /* ---------- Result copy ---------- */
 
   const RESULT_META = {
-    A: { name: 'May Not Apply Yet', color: 'grey' },
-    B: { name: 'Get Started for a Personal Review', color: 'blue' },
-    C: { name: 'Strong Fit: $0 U.S. Tax', color: 'green' },
-    D: { name: 'Good Fit, Some U.S. Tax', color: 'yellow' },
-    E: { name: 'Compare With the Foreign Tax Credit', color: 'purple' },
+    // The letter is for tracking and testing only. Readers see the eyebrow and the name, never the letter.
+    A: { name: 'May Not Apply Yet', eyebrow: 'Before You Claim the FEIE' },
+    B: { name: 'Get Started for a Personal Review', eyebrow: 'Personal Review' },
+    C: { name: 'Strong Fit: $0 U.S. Tax', eyebrow: 'FEIE Estimate' },
+    D: { name: 'Good Fit, Some U.S. Tax', eyebrow: 'FEIE Estimate' },
+    E: { name: 'Compare With the Foreign Tax Credit', eyebrow: 'FEIE vs. Foreign Tax Credit' },
+  };
+
+  // "Good to Know" box on results C, D and E: why the figure is a range, and that the FEIE has to be claimed.
+  const GOOD_TO_KNOW = {
+    label: 'Good to Know',
+    range: 'Why a range? You picked an income band, so the estimate shows the tax at the low and high end of that band, rounded to the nearest $500.',
+    single: 'Why one number? Your estimate comes out the same at both ends of your income band.',
+    claim: 'The FEIE isn\u2019t automatic. You claim it on Form 2555 with your U.S. return, even when you owe $0.',
+    links: ['form2555', 'feieGuide'],
   };
 
   const REASONS = {
@@ -293,7 +304,7 @@
 
   function buildResult(answers, outcome) {
     const meta = RESULT_META[outcome.result];
-    const out = { letter: outcome.result, name: meta.name, color: meta.color, reason: outcome.reason, lines: [], figures: [], links: [], nextStep: '' };
+    const out = { letter: outcome.result, name: meta.name, eyebrow: meta.eyebrow, reason: outcome.reason, lines: [], figures: [], links: [], nextStep: '' };
     const yearLabel = answers.year ? ' for ' + answers.year : '';
     if (REASONS[outcome.reason]) {
       out.lines.push(REASONS[outcome.reason].text);
@@ -362,6 +373,11 @@
       if (answers.where === 'moved') out.links.push('movingAbroad');
     }
     out.links = [...new Set(out.links)].map(k => LINKS[k]);
+    if (['C', 'D', 'E'].includes(outcome.result)) {
+      const head = out.figures[0];
+      const isRange = head && / to |at least|from /.test(head.value);
+      out.goodToKnow = { label: GOOD_TO_KNOW.label, items: [isRange ? GOOD_TO_KNOW.range : GOOD_TO_KNOW.single, GOOD_TO_KNOW.claim], links: GOOD_TO_KNOW.links.map(k => LINKS[k]) };
+    }
     out.estimateLabel = 'Estimate only, based on ' + (answers.year || 'current') + ' IRS figures and your answers. It isn’t tax advice.';
     out.filingReminder = 'U.S. citizens and green card holders file a U.S. return each year their income is over the filing threshold, even when no tax is due.';
     return out;
