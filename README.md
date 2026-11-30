@@ -13,7 +13,7 @@
 
 This repo has a **working prototype** (`index.html` + `src/`) and **this README**, which spells out
 everything the calculator has to do, as text you can copy. The same requirements are in the Google Doc
-[FEIE Calculator: Build Requirements](https://docs.google.com/document/d/1GdUqpZlsP-IBhtt80f2xW4sXiSOHGoYW8OdjSDD8xBk/edit). The questions, branching, math and result copy are final.
+[FEIE Calculator: Build Requirements](https://docs.google.com/document/d/1j6xZVg5tGMrICiTUS02YCFbmboF84yHJfIKLF8Mt1rE/edit). The questions, branching, math and result copy are final.
 Changes are made in the Google Doc first, then copied here.
 
 **Nahuel:** open the live prototype and click through a few paths, then read §1 (Must-haves) and §2
@@ -76,7 +76,7 @@ Up to 10 questions. Questions 1 to 5 check whether the FEIE can apply at all. Qu
 | **D** | Good Fit, Some U.S. Tax | Above the line, with under 10% of pay going to foreign tax |
 | **E** | Compare With the Foreign Tax Credit | Above the line with 10% or more foreign tax (or not sure), or anyone with children under 17 |
 
-The **automatic check** after Q9 is not a question; the reader never sees it. It decides between result C and Q10 (Section 4).
+The **automatic check** after Q9 isn't a question, and the reader never sees it. The code checks whether the reader's income is low enough to owe $0 in U.S. income tax. If it is, they go to result C; if not, they answer Q10 (see Section 4).
 
 ---
 
@@ -278,50 +278,111 @@ None · Under $50,000 · $50,000 to $75,000 · $75,000 to $100,000 · $100,000 t
 
 ## 4. The math
 
-All amounts come from `src/figures.js`, using the tax year picked in Q2.
+All dollar figures come from `src/figures.js` (`FIGURES[year]`), never typed into the logic. The calculator does two things: it works out how much of the reader's foreign pay is tax-free, then how much U.S. tax is left on the rest. The full, tested code is in `src/logic.js` (`estimate()`, `rangeFor()`, `isBelowNoTaxLine()`); the snippets below use the same names.
 
-**Step 1. Exclusion limit.**
-- Limit per person = FEIE limit for the year ($132,900 for 2026).
-- Movers: limit × (days from the 1st of the move month to Dec 31) ÷ 365.
-- Married filing jointly and the spouse also earns abroad: each spouse gets their own limit. The prototype assumes the household income is split evenly, so the excluded amount = 2 × min(income ÷ 2, limit). The result says so: "This estimate assumes you each earn about half."
+**Step 1. Exclusion limit.** The FEIE lets a reader leave a capped amount of foreign pay off their U.S. return: $132,900 for 2026. The code calls this cap `limitEach`.
 
-**Step 2. Excluded amount** = min(foreign income, limit). Movers' U.S. pay before the move is never excluded.
+- Everyone starts with the full cap.
+- Readers who moved abroad this year get a smaller cap, in proportion to the days from the 1st of their move month to December 31.
+- Married couples who both work abroad each get their own cap. We assume each spouse earns half the household income, and the result says so.
 
-**Step 3. Taxable income** = max(0, foreign income + U.S. pay − excluded amount − standard deduction for the filing status).
+```js
+const limitEach = Math.round(fig.feieLimit * abroadShare(year, moveMonth)); // abroadShare() is 1 unless the reader moved this year
+```
 
-**Step 4. U.S. income tax with the FEIE (IRS stacking rule).** If taxable income is 0, tax is $0. Otherwise:
-`tax = bracketTax(taxable income + excluded amount) − bracketTax(excluded amount)`
-using the ordinary bracket table for the filing status. Income above the exclusion is taxed at the rate it would face if nothing were excluded. (This is the Foreign Earned Income Tax Worksheet in the Form 1040 instructions.)
+**Step 2. Excluded amount.** The tax-free part: the reader's foreign pay, up to the cap. U.S. pay earned before a move is never tax-free.
 
-**Step 5. Child tax credit.** Subtract up to $2,200 per child, but never below $0. The credit phases out by $50 for each $1,000 (or part of $1,000) of income over $200,000 ($400,000 married filing jointly), and that income counts the excluded foreign pay (IRC §24(b)). Only the nonrefundable part applies, because anyone claiming the FEIE can't get the refundable part (up to $1,700 per child for 2026).
+```js
+const twoEarners = filing === 'mfj' && spouseAbroad === 'yes';
+const excluded = twoEarners
+  ? 2 * Math.min(foreignIncome / 2, limitEach)
+  : Math.min(foreignIncome, limitEach);
+```
 
-**Step 6. With the Foreign Tax Credit (result E only, when Q10 was answered).**
-`tax after credit = max(0, tax from Step 5 − foreign tax rate × (foreign income − excluded amount))`
-Foreign tax rate bands from Q10: under 10% = 0 to 10%, 10% to 20% = 10 to 20%, over 20% = 20 to 35%, not sure = 0 to 35%.
+**Step 3. Taxable income.** Add up all income, take off the tax-free part, then take off the standard deduction (a flat amount every filer subtracts, set by filing status). Never below zero.
 
-**Step 7. Self-employment tax (self-employed readers only).** Not reduced by the FEIE.
-`net = foreign income × 92.35%` then `12.4% × min(net, Social Security wage base) + 2.9% × net`. Wage base: $184,500 (2026). This leaves out the 0.9% Additional Medicare Tax and the deduction for half of self-employment tax; it's an estimate.
+```js
+const gross = foreignIncome + usIncome + otherIncome;
+const taxable = Math.max(0, gross - excluded - fig.standardDeduction[filing]);
+```
 
-**Step 8. The range.** Run Steps 1 to 7 at the bottom and the top of the reader's income band (and U.S. pay band, and foreign tax band). The low end uses the lowest income and the highest foreign tax rate; the high end uses the highest income and the lowest rate. Round each end to the nearest $500. If both ends match, show one figure. "Over $300,000" is calculated at $300,000 and shown as "at least $X".
+**Step 4. U.S. income tax.** U.S. tax works in tiers (brackets): the first slice of income is taxed at 10%, the next slice at 12%, and so on. `bracketTax()` walks those tiers. The FEIE rule: the tax-free pay still fills up the cheap low tiers, so the taxable part is charged at the higher rates that come after it. In code, that is the tax on everything minus the tax on the tax-free part.
 
-**Automatic check (between Q9 and Q10).** Run Step 4 at the top of the income band (plus movers' U.S. pay). If it rounds to $0, the reader goes to **result C**. Otherwise they answer Q10. The no-tax line this produces:
+```js
+const brackets = fig.brackets[filing];
+const feieTax = taxable > 0
+  ? bracketTax(taxable + excluded, brackets) - bracketTax(excluded, brackets)
+  : 0;
+```
 
-| Filing status | 2026 |
+**Step 5. Child tax credit.** Each child under 17 takes up to $2,200 off the tax. The credit shrinks by $50 for every $1,000 (or part of $1,000) that gross income is over $200,000 ($400,000 married filing jointly). It can bring the tax to $0 but never below, because FEIE filers can't get the cash-back part of the credit.
+
+```js
+const ctcStart = filing === 'mfj' ? 400000 : 200000;
+const ctcCut = gross > ctcStart ? 50 * Math.ceil((gross - ctcStart) / 1000) : 0;
+const ctcMax = Math.max(0, fig.childTaxCredit * children - ctcCut);
+const ctcUsed = Math.min(feieTax, ctcMax);
+const feieTaxAfterCtc = feieTax - ctcUsed;
+```
+
+**Step 6. Foreign Tax Credit (result E, when Q10 was answered).** Income tax the reader paid to the other country, on pay above the cap, comes off the U.S. tax, down to $0. Q10 gives a range of rates, not one rate:
+
+| Q10 answer | Rate range used |
+|---|---|
+| None or Under 10% | 0 to 0.10 |
+| 10% to 20% | 0.10 to 0.20 |
+| Over 20% | 0.20 to 0.35 |
+| Not Sure | 0 to 0.35 |
+
+```js
+const creditable = foreignTaxRate * Math.max(0, foreignIncome - excluded);
+const ftcTax = Math.max(0, feieTaxAfterCtc - creditable);
+```
+
+**Step 7. Self-employment tax (self-employed readers only).** A separate Social Security and Medicare tax on self-employed profit; the FEIE doesn't reduce it. It applies to 92.35% of profit. The Social Security part stops at the wage base ($184,500 for 2026); the Medicare part has no cap. It's an estimate, so it skips two small adjustments (the deduction for half of this tax and the 0.9% Additional Medicare Tax).
+
+```js
+const base = foreignIncome * 0.9235;
+const seTax = Math.min(base, fig.ssWageBase) * 0.124 + base * 0.029;
+```
+
+**Step 8. The range.** Readers pick bands, not exact numbers, so Steps 1 to 7 run twice:
+
+- **Low end:** bottom of the income band, top of the foreign-tax range.
+- **High end:** top of the income band, bottom of the foreign-tax range.
+- Both ends round to the nearest $500. If they match, show one figure.
+- "Over $300,000" is calculated at $300,000 and shown as "at least $X".
+
+```js
+const round500 = n => Math.round(n / 500) * 500;
+```
+
+**Automatic check (between Q9 and Q10).** Run Step 4 at the top of the reader's income band. If the tax rounds to $0, the reader goes straight to result C; otherwise they answer Q10. In practice, a reader owes nothing when income is at or below the cap plus the standard deduction:
+
+```js
+const noTaxLine = (twoEarners ? 2 * limitEach : limitEach) + fig.standardDeduction[filing];
+```
+
+| Filing status | 2026 no-tax line |
 |---|---|
 | Single or married filing separately | $149,000 |
 | Head of household | $157,050 |
 | Married filing jointly, one earner abroad | $165,100 |
 | Married filing jointly, both earning abroad (each earning about half) | $298,000 |
 
-Movers' line uses their reduced limit.
+Movers' line uses their reduced cap.
 
-**Show U.S. tax owed, never a saving.** Results never show what the FEIE "saves" against claiming
-nothing at all. Anyone paying foreign income tax would credit it anyway, so that comparison overstates
-the FEIE. Our test reader is the example: a "saving" framing shows $24,494 ($30,734 without the FEIE
-against $6,240 with it), while the reader's actual U.S. tax once Spanish tax is credited is $0 either
-way. Show the tax, and on result E show it both with the FEIE alone and after the credit.
+**Show U.S. tax owed, never a "saving."** Results never compare against claiming nothing at all. Anyone paying foreign tax would claim the credit anyway, so a "saving" figure overstates the FEIE. Show the tax, and on result E show it both with the FEIE alone and after the credit.
 
-**Check figure:** single, $175,000, 2026, 330 days, living in Spain → $6,240 with the FEIE alone, $0 once Spanish tax is credited. (Taxable $26,000; tax on $158,900 = $30,734, minus tax on $132,900 = $24,494.)
+**Check figure (use this to test your build):** single, $175,000, 2026, living in Spain.
+
+| Value | Calculation | Result |
+|---|---|---|
+| `excluded` | min($175,000, $132,900) | $132,900 |
+| `taxable` | $175,000 − $132,900 − $16,100 | $26,000 |
+| `feieTax` | `bracketTax(158900)` − `bracketTax(132900)` = $30,734 − $24,494 | $6,240 |
+| `ftcTax` | Spanish tax over 20% on the $42,100 above the cap is at least $8,420, more than $6,240 | $0 |
+
 
 ---
 
