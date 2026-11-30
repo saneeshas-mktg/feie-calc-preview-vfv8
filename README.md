@@ -4,7 +4,7 @@
 **Page:** `https://www.greenbacktaxservices.com/tools/feie-calculator/`
 **Timeline:** kickoff Monday, Nov 30 · build in December · live early to mid January, before tax season opens at the end of January
 
-**Live prototype:** https://saneeshas-mktg.github.io/greenback-feie-preview-vfv8/
+**Live prototype:** https://saneeshas-mktg.github.io/feie-calc-preview-vfv8/
 
 > The prototype carries a `noindex` tag and a `robots.txt`, so search engines skip it. The URL itself is
 > public, though — anyone with the link can open it, so please don't post it anywhere.
@@ -32,7 +32,7 @@ that way.
 **Calculator card design (agreed with Hasalyn, Nov 30):**
 - **One result style for all five results.** Deep green header band (`#00291C`) with a small uppercase eyebrow (mint text) and the result title in white. Readers never see the letters A to E or a different color per result; the letters exist only for tracking and testing.
 - **Four type sizes in the card:** Lora 32px (headline figure), Lora 24px (question and result titles, second figures), DM Sans 16px (body, helper text, answers, links), DM Sans 13px (eyebrows, figure labels, small print, chips). Eyebrows are 13px bold uppercase with letter spacing.
-- **Colors:** mint panel (`#E5F8F4`) for figures; cream (`#FAF5ED`) for helper text, the Good to Know box and the email ask. Green buttons and links as on the service pages.
+- **Colors:** mint panel (`#E5F8F4`) for figures; cream (`#FAF5ED`) for helper text and the Good to Know box. Green buttons and links as on the service pages.
 - **Question screens:** an eyebrow replaces "Question 3 of 10", e.g. "STEP 3 OF 10 · WHERE YOU LIVE", above a thin progress bar. Answer buttons are at least 48px tall.
 - **Result screens:** Get Started is a full-width button. The two booking options are text links on one line (stacked on mobile). The answer trail folds behind an "Edit My Answers" link so the card stays short on mobile.
 
@@ -51,17 +51,16 @@ this goes live — they cite Rev. Proc. 2025-32 but haven't been independently v
 | 3 | **Every question shows its helper text and link** (Section 3). | Readers know what each question means before they answer. |
 | 4 | **No dead ends.** Readers the FEIE doesn't fit get the result and links in Section 5, never a bare "not eligible". | Every reader leaves with a next step. |
 | 5 | **Every result has three actions:** **Get Started** (opens Greenback's existing Get Started pop-up form), **Book a Consultation** (`/services/expat-tax-consultation/`, paid, with a CPA or Enrolled Agent) and **Book a Support Call** (`/services/support-call/`, free, with the Greenback team). | Get Started is the main conversion; the other two are for readers who aren't ready. |
-| 6 | **Optional email ask on results C, D and E**: "Email Me the Spreadsheet" sends the **expanded FEIE spreadsheet** (the existing Excel calculator) to the email entered. It sits under the result, never before it. | The Excel sheet becomes a value-add for readers who want more detail. Marketing (Elizabeth) can confirm where the email goes. |
-| 7 | **H1, quick answer, "How This FEIE Calculator Works", the FAQ and the bottom CTA are plain HTML text** on the page, crawlable without running JavaScript. The H1 is the small eyebrow label "FEIE Calculator for U.S. Expats", as on the new service pages, with the large display line under it. | So Google can read and quote the page. The prototype shows the placement. |
-| 8 | **All IRS figures live in one table** (`src/figures.js` in the prototype), keyed by tax year, not repeated inside form rules. | One place to update each November (Section 7). |
-| 9 | **Answers are not stored or sent anywhere.** The calculator runs in the browser. Only the optional email ask submits anything. | Income answers are personal. |
-| 10 | Works on mobile, keyboard-accessible, and the result is announced to screen readers (`aria-live`). | |
-| 11 | **Remove `noindex` and the yellow prototype bar from the live page.** Both are on the GitHub prototype on purpose, so the prototype never competes with the live page in search. | |
-| 12 | **SEO metadata (no year in either):** title `FEIE Calculator: Estimate Your U.S. Expat Tax \| Greenback` (57 characters); meta description `Free Foreign Earned Income Exclusion calculator for U.S. expats. Estimate your U.S. tax with the FEIE and see if the Foreign Tax Credit fits better.` (148 characters). Mark up the three FAQs as `FAQPage` schema and the tool as `WebApplication` schema. | The page targets the calculator searches (FEIE calculator, foreign earned income exclusion calculator, U.S. expat tax calculator). How the FEIE works and who qualifies stay with the FEIE guide, which the page links to, so the two pages don't compete. |
-| 13 | **The tool offers the 2026 tax year only** (plus "An Earlier Year I Haven’t Filed", which goes to result B). `src/figures.js` keeps the 2025 figures for reference and testing. | Tax season opening in January 2027 is for 2026 returns. |
-| 14 | **Links in the page copy point at Greenback pages only.** No IRS links anywhere a reader can see, including the sources line under the figures table. The IRS URLs in `src/figures.js` and in §7 are code comments recording where each figure came from, so they can be re-checked each November; they are not page copy and should stay. The FEIE guide is linked twice on purpose — the head-term anchor in the intro, and the citation under the figures table. Keep both. | A reader at the figures table shouldn’t have to scroll back to the hero for the source. |
+| 6 | **H1, quick answer, "How This FEIE Calculator Works", the FAQ and the bottom CTA are plain HTML text** on the page, crawlable without running JavaScript. The H1 is the small eyebrow label "FEIE Calculator for U.S. Expats", as on the new service pages, with the large display line under it. | So Google can read and quote the page. The prototype shows the placement. |
+| 7 | **All IRS figures live in one table** (`src/figures.js` in the prototype), keyed by tax year, not repeated inside form rules. | One place to update each November (Section 7). |
+| 8 | **Answers are not stored or sent anywhere.** The calculator runs in the browser and submits nothing. | Income answers are personal. |
+| 9 | Works on mobile, keyboard-accessible, and the result is announced to screen readers (`aria-live`). | |
+| 10 | **Remove `noindex` and the yellow prototype bar from the live page.** Both are on the GitHub prototype on purpose, so the prototype never competes with the live page in search. | |
+| 11 | **SEO metadata (no year in either):** title `FEIE Calculator: Estimate Your U.S. Expat Tax \| Greenback` (57 characters); meta description `Free Foreign Earned Income Exclusion calculator for U.S. expats. Estimate your U.S. tax with the FEIE and see if the Foreign Tax Credit fits better.` (148 characters). Mark up the three FAQs as `FAQPage` schema and the tool as `WebApplication` schema. | The page targets the calculator searches (FEIE calculator, foreign earned income exclusion calculator, U.S. expat tax calculator). How the FEIE works and who qualifies stay with the FEIE guide, which the page links to, so the two pages don't compete. |
+| 12 | **The tool offers the 2026 tax year only** (plus "An Earlier Year I Haven’t Filed", which goes to result B). `src/figures.js` keeps the 2025 figures for reference and testing. | Tax season opening in January 2027 is for 2026 returns. |
+| 13 | **Links in the page copy point at Greenback pages only.** No IRS links anywhere a reader can see, including the sources line under the figures table. The IRS URLs in `src/figures.js` and in §7 are code comments recording where each figure came from, so they can be re-checked each November; they are not page copy and should stay. The FEIE guide is linked twice on purpose — the head-term anchor in the intro, and the citation under the figures table. Keep both. | A reader at the figures table shouldn’t have to scroll back to the hero for the source. |
 
-**Tracking (to confirm with marketing):** one GA4 event when a result shows (result letter A to E as a parameter; the prototype puts it on the card as `data-result`, never on screen), plus clicks on Get Started, the two booking links and the email ask.
+**Tracking (to confirm with marketing):** one GA4 event when a result shows (result letter A to E as a parameter; the prototype puts it on the card as `data-result`, never on screen), plus clicks on Get Started and the two booking links.
 
 ---
 
@@ -329,7 +328,7 @@ show it both with the FEIE alone and after the credit.
 
 ## 5. Results: copy
 
-Every result shows, in this order: the eyebrow and title, the figures (C, D, E), the explanation and "Read more" links, the **Good to Know** box (C, D, E), **Your Next Step** with the Get Started button, the not-ready block with both booking links, the optional email ask (C, D, E only), and small print. Under the result: Back, Start Over, and "Edit My Answers", which opens the answer trail (chips; clicking a chip reopens that question). The letters A to E are never shown to readers.
+Every result shows, in this order: the eyebrow and title, the figures (C, D, E), the explanation and "Read more" links, the **Good to Know** box (C, D, E), **Your Next Step** with the Get Started button, the not-ready block with both booking links, and small print. Under the result: Back, Start Over, and "Edit My Answers", which opens the answer trail (chips; clicking a chip reopens that question). The letters A to E are never shown to readers.
 
 Eyebrow above each result title:
 
@@ -351,9 +350,6 @@ Good to Know box (C, D, E), label "Good to Know", two bullets and two links:
 
 Not-ready block (all results), label "Not Ready Yet?":
 > Book a paid consultation with a CPA or Enrolled Agent, or a free support call with the Greenback team. Book a Consultation → · Book a Support Call →
-
-Optional email ask (C, D, E), label "Optional":
-> Want the expanded FEIE spreadsheet to work through your numbers in more detail? We’ll email it to you. [Email Me the Spreadsheet]
 
 Small print:
 - C, D, E: "Estimate only, based on [YEAR] IRS figures and your answers. It isn’t tax advice. U.S. citizens and green card holders file a U.S. return each year their income is over the filing threshold, even when no tax is due."
